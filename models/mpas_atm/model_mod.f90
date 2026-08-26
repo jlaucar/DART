@@ -1276,6 +1276,13 @@ if (highest_obs_pressure_mb > 0.0) then
    if (.not.(is_vertical(location, "SURFACE")) .and. (.not.(is_vertical(location, "UNDEFINED")))) then
 
    call compute_pressure_at_loc(state_handle, ens_size, location, lpres, istatus)
+
+   ! Helen added this in refactor to catch failures of compute_pressure
+   if(any(istatus /= 0)) then
+      istatus = 17
+      return
+   endif
+
    where (lpres < highest_obs_pressure_mb * 100.0_r8)
       ! Exclude from assimilation the obs above a user specified level
       istatus(:) = 201
