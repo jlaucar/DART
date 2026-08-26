@@ -1357,6 +1357,9 @@ else if (obs_kind == QTY_TEMPERATURE) then
    ! convert pot_temp, density, vapor mixing ratio into sensible temperature
    expected_obs(:) = theta_to_tk(ens_size, values(1, :), values(2, :), values(3, :), istatus) 
 
+   ! Fail if theta_to_tk wasn't successful
+   if(all(istatus /= 0)) goto 100
+
    if (debug > 9 .and. do_output()) &
       print *, 'model_interpolate: TEMPERATURE ', istatus(1), expected_obs(1), trim(locstring)
    if ( all(istatus /= 0 ) ) goto 100
