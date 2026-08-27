@@ -1848,7 +1848,9 @@ integer(i8), allocatable :: var_list(:)
 ! should be returned as .true. if the model wants to do its own
 ! perturbing of states.
 
-interf_provided = .true.
+interf_provided = .false.
+
+return
 
 !>@todo If MPAS ever supports more than a single domain then
 !>look at the wrf model_mod code for how to change this.  you
