@@ -1342,6 +1342,8 @@ if ((obs_kind == QTY_U_WIND_COMPONENT .or. &
       call compute_u_with_rbf(state_handle, ens_size, location, .FALSE., expected_obs, istatus)
    endif
    if (debug > 9 .and. do_output()) print *, 'model_interpolate: u_with_rbf ', obs_kind, istatus(1), expected_obs(1)
+   ! Make istatus and expected_obs consistently failing if any failed
+   call check_errors(istatus, expected_obs, ens_size)
    if (all(istatus /= 0)) goto 100   ! if any member has failed, we can exit
 
 else if (obs_kind == QTY_TEMPERATURE) then
@@ -1460,6 +1462,9 @@ else if (obs_kind == QTY_SPECIFIC_HUMIDITY) then
          endif
       endif 
    enddo
+
+   ! Make istatus and expected_obs consistently failing if any failed
+   call check_errors(istatus, expected_obs, ens_size)
    if ( all(istatus /= 0 ) ) goto 100
 
    if (debug > 9 .and. do_output()) &
@@ -1498,6 +1503,9 @@ else
    tvars(1) = ivar
    call compute_scalar_with_barycentric(state_handle, ens_size, location, 1, tvars(1), values(1,:), istatus)
    expected_obs = values(1, :)
+
+   ! Make istatus and expected_obs consistently failing if any failed
+   call check_errors(istatus, expected_obs, ens_size)
 
    if (debug > 9 .and. do_output()) &
        print*, 'generic interpolation in compute_scalar_with_barycentric: ', obs_kind, &
