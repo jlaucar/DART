@@ -1352,13 +1352,21 @@ else if (obs_kind == QTY_TEMPERATURE) then
    tvars(3) = get_progvar_index_from_kind(QTY_VAPOR_MIXING_RATIO)
 
    call compute_scalar_with_barycentric(state_handle, ens_size, location, 3, tvars, values, istatus)
-   if (all(istatus /= 0)) goto 100
+   ! Make istatus and expected_obs consistently failing if any failed
+   call check_errors(istatus, expected_obs, ens_size)
+   if (any(istatus /= 0)) then
+      ! Return this as a failure to compute TK??? What about ob too high case?
+      !!!istatus = 89
+      goto 100
+   endif
 
    ! convert pot_temp, density, vapor mixing ratio into sensible temperature
    expected_obs(:) = theta_to_tk(ens_size, values(1, :), values(2, :), values(3, :), istatus) 
 
+   ! Make istatus and expected_obs consistently failing if any failed
+   call check_errors(istatus, expected_obs, ens_size)
    ! Fail if theta_to_tk wasn't successful
-   if(all(istatus /= 0)) goto 100
+   if(any(istatus /= 0)) goto 100
 
    if (debug > 9 .and. do_output()) &
       print *, 'model_interpolate: TEMPERATURE ', istatus(1), expected_obs(1), trim(locstring)
@@ -1554,7 +1562,21 @@ do e = 1, ens_size
 enddo
 
 end subroutine model_interpolate
+!------------------------------------------------------------------
 
+subroutine check_errors(istatus, expected_obs, ens_size)
+integer, intent(in)  :: ens_size
+integer, intent(inout)  :: istatus(ens_size)
+real(r8), intent(inout) :: expected_obs(ens_size)
+
+if(all(istatus == 0)) then
+   return
+else
+   istatus(:) = maxval(istatus)
+   expected_obs = missing_r8
+endif
+
+end subroutine check_errors
 
 !------------------------------------------------------------------
 
