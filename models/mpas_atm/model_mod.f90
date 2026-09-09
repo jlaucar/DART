@@ -4604,7 +4604,7 @@ real(r8), dimension(3,ens_size)  :: zk_mid, values, fract, fdata
 integer,  dimension(3,ens_size)  :: k_low, k_up
 real(r8), dimension(ens_size)    :: zin, zout
 real(r8), dimension(ens_size)    :: tk, fullp, surfp
-logical :: at_surf, do_norm
+logical :: at_surf, do_norm, onhalf, oncenter
 type(location_type), dimension(ens_size) :: surfloc
 
 real(r8) :: weights(3)
@@ -4752,9 +4752,15 @@ select case (ztypeout)
       location(:) = set_location(llv_loc(1, 1),llv_loc(2, 1),missing_r8,ztypeout)
       return
    endif
-   ivars(1) = get_progvar_index_from_kind(obs_kind)
-   call find_vert_indices (state_handle, ens_size, location(1), n, c, ivars(1), &
-                          k_low, k_up, fract, istatus)
+
+   ! When converting to height, the call to find_vert_level only needs to know to
+   ! use the half level grid at cell centers. Previous call to find_vert_indices 
+   ! didn't allow this here.
+   onhalf = .true.
+   oncenter = .true. 
+   call find_vert_level(state_handle, ens_size, location(1), n, c, &
+      onhalf, oncenter, k_low, k_up, fract, istatus)
+
    if( all(istatus /= 0) ) then
       location(:) = set_location(llv_loc(1, 1),llv_loc(2, 1),missing_r8,ztypeout)
       return
@@ -4762,17 +4768,10 @@ select case (ztypeout)
 
    fdata = 0.0_r8
    do i = 1, n
-      if (progvar(ivars(1))%onHalf) then
-         where (istatus == 0)
-            fdata(i, :) = zGridCenter(k_low(i, :),c(i))*(1.0_r8 - fract(i, :)) + &
-                          zGridCenter(k_up (i, :),c(i))*fract(i, :)
-         end where
-      else
-         where (istatus == 0)
-            fdata(i, :) = zGridFull(k_low(i, :),c(i))*(1.0_r8 - fract(i, :)) + &
-                          zGridFull(k_up (i, :),c(i))*fract(i, :)
-         end where
-      endif
+      where (istatus == 0)
+         fdata(i, :) = zGridCenter(k_low(i, :),c(i))*(1.0_r8 - fract(i, :)) + &
+                       zGridCenter(k_up (i, :),c(i))*fract(i, :)
+      end where
    enddo
 
    ! now have vertically interpolated values at cell centers.
