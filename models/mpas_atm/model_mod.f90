@@ -1151,7 +1151,7 @@ type(location_type) :: location_tmp(ens_size)
 integer  :: ivar, obs_kind
 integer  :: tvars(3)
 integer  :: cellid
-logical  :: goodkind, surface_obs
+logical  :: goodkind, surface_obs, state_avail
 real(r8) :: lpres(ens_size), values(3, ens_size)
 real(r8) :: llv(3)    ! lon/lat/vert
 integer  :: e, verttype
@@ -1316,9 +1316,16 @@ if ( surface_obs .and. ((obs_kind == QTY_TEMPERATURE       ) .or. &
         if ( obs_kind == QTY_U_WIND_COMPONENT ) obs_kind = QTY_10M_U_WIND_COMPONENT
         if ( obs_kind == QTY_V_WIND_COMPONENT ) obs_kind = QTY_10M_V_WIND_COMPONENT
         ivar = get_progvar_index_from_kind(obs_kind) ! update ivar to get surface vars
+        
+        ! Reject if state var does not exist or has multiple levels
+        ! Avoid possible use of negative ivar in if statements
+        if(ivar >= 0) then
+           if(progvar(ivar)%numvertical <= 1) state_avail = .true.
+        else
+           state_avail = .false.
+        endif
 
-        ! Reject if state var not exists or has multiple levels
-        if ( ivar < 0 .or. progvar(ivar)%numvertical > 1) then
+        if(.not. state_avail) then
            if (debug > 1 .and. do_output()) then
                print *, 'OBS is rejected because corresponding state var is '
                print *, 'not available or 2D Variable(nCells,nVert)'
@@ -1326,11 +1333,10 @@ if ( surface_obs .and. ((obs_kind == QTY_TEMPERATURE       ) .or. &
                print *, 'obs_kind, ivar, progvar(ivar)%numvertical', &
                          obs_kind, ivar, progvar(ivar)%numvertical
            endif
-           istatus(:) = 20
+           istatus(:) = 88 
            goto 100                                                                        
         end if
 endif  
-
 
 ! winds
 if ((obs_kind == QTY_U_WIND_COMPONENT .or. &
