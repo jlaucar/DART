@@ -1206,8 +1206,9 @@ else
       if (debug > 0 .and. do_output()) then
          print*, 'model_interpolate: Skip due to abs(dz) > sfc_elev_max_diff:', &
          llv(3)-zGridFull(1,cellid), trim(get_name_for_quantity(obs_kind)),' at ',trim(locstring)
-         goto 100
       endif
+      ! Error return at this point
+      goto 100
    endif
    endif
 endif
