@@ -1417,7 +1417,7 @@ else if (obs_kind == QTY_VAPOR_MIXING_RATIO      .or. obs_kind == QTY_2M_SPECIFI
        endif
 
        ! Reject if state var not exists or has multiple levels
-       if ( state_avail) then
+       if (.not. state_avail) then
           if (debug > 1 .and. do_output()) then
               print *, 'OBS is rejected because corresponding state var is '
               print *, 'not available or 2D Variable(nCells,nVert)'
@@ -1425,7 +1425,7 @@ else if (obs_kind == QTY_VAPOR_MIXING_RATIO      .or. obs_kind == QTY_2M_SPECIFI
               print *, 'obs_kind, tvars(1), progvar(tvars(1))%numvertical', &
                         obs_kind, tvars(1), progvar(tvars(1))%numvertical
           endif
-          istatus(:) = 20
+          istatus(:) = 88
           goto 100                                                                        
        end if
 
