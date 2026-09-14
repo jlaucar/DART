@@ -1433,6 +1433,8 @@ else if (obs_kind == QTY_VAPOR_MIXING_RATIO      .or. obs_kind == QTY_2M_SPECIFI
              endif
          endif 
        end do
+       ! Need to skip out now with the vapor mixing ratio values
+       goto 100
 
    else
        tvars(1) = get_progvar_index_from_kind(obs_kind)
