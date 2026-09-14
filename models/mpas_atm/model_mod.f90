@@ -5469,8 +5469,8 @@ if(verttype == VERTISLEVEL) then
    endif
 
    lower(1:nc, :) = aint(vert)   ! round down
-   upper(1:nc, :) = lower+1
-   fract(1:nc, :) = vert - lower
+   upper(1:nc, :) = lower(1:nc, :) + 1
+   fract(1:nc, :) = vert - lower(1:nc, :)
    ier = 0
    return
 
