@@ -1408,8 +1408,16 @@ else if (obs_kind == QTY_VAPOR_MIXING_RATIO      .or. obs_kind == QTY_2M_SPECIFI
        obs_kind = QTY_2M_SPECIFIC_HUMIDITY
        tvars(1) = get_progvar_index_from_kind(obs_kind)
 
+       ! Reject if state var does not exist or has multiple levels
+       ! Avoid possible use of negative ivar in if statements
+       if(tvars(1) >= 0) then
+          if(progvar(tvars(1))%numvertical <= 1) state_avail = .true.
+       else
+          state_avail = .false.
+       endif
+
        ! Reject if state var not exists or has multiple levels
-       if ( tvars(1) < 0 .or. progvar(tvars(1))%numvertical > 1) then
+       if ( state_avail) then
           if (debug > 1 .and. do_output()) then
               print *, 'OBS is rejected because corresponding state var is '
               print *, 'not available or 2D Variable(nCells,nVert)'
