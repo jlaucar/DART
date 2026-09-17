@@ -1386,12 +1386,14 @@ else if (obs_kind == QTY_PRESSURE) then
 
    if (debug > 9 .and. do_output()) &
       print *, 'model_interpolate: PRESSURE ', istatus(1), expected_obs(1), trim(locstring)
+   call check_errors(istatus, expected_obs, ens_size)
    if ( all(istatus /= 0 ) ) goto 100
 
 else if (obs_kind == QTY_GEOPOTENTIAL_HEIGHT) then
    location_tmp = location
    call convert_vert_distrib(state_handle, ens_size, location_tmp, QTY_GEOPOTENTIAL_HEIGHT, VERTISHEIGHT, istatus)
 
+   call check_errors(istatus, expected_obs, ens_size)
    do e = 1, ens_size
      if(istatus(e) == 0) expected_obs(e) = query_location(location_tmp(e), 'VLOC')
    enddo
@@ -1431,6 +1433,11 @@ else if (obs_kind == QTY_VAPOR_MIXING_RATIO      .or. obs_kind == QTY_2M_SPECIFI
 
        call compute_scalar_with_barycentric(state_handle, ens_size, location, 1, tvars(1), values(1,:), istatus)
        expected_obs = values(1, :)
+
+       ! Return with error if any of these failed
+       call check_errors(istatus, expected_obs, ens_size)
+       if(any(istatus /= 0)) goto 100
+ 
        ! compute vapor mixing ratio, then: vp = sh / (1.0 - sh)
        do e = 1, ens_size
           if (istatus(e) == 0) then
@@ -1448,6 +1455,9 @@ else if (obs_kind == QTY_VAPOR_MIXING_RATIO      .or. obs_kind == QTY_2M_SPECIFI
        tvars(1) = get_progvar_index_from_kind(obs_kind)
        call compute_scalar_with_barycentric(state_handle, ens_size, location, 1, tvars(1), values(1,:), istatus)
        expected_obs = values(1, :)
+       ! Return with error if any of these failed
+       call check_errors(istatus, expected_obs, ens_size)
+       if(any(istatus /= 0)) goto 100
    end if
 
    ! Don't accept negative hydrometeors
@@ -1468,6 +1478,9 @@ else if (obs_kind == QTY_SPECIFIC_HUMIDITY) then
    tvars(1) = get_progvar_index_from_kind(QTY_VAPOR_MIXING_RATIO)
    call compute_scalar_with_barycentric(state_handle, ens_size, location, 1, tvars(1), values(1,:), istatus)
    expected_obs = values(1, :)
+   ! Return with error if any of these failed
+   call check_errors(istatus, expected_obs, ens_size)
+   if(any(istatus /= 0)) goto 100
 
    ! compute vapor pressure, then: sh = vp / (1.0 + vp)
    do e = 1, ens_size
