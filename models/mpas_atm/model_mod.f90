@@ -2826,8 +2826,8 @@ else  ! do the increment process
    deallocate(lbc_u, lbc_ucell, lbc_vcell)
 
 endif   ! U updates
-   
 
+   
 ! for each boundary variable, write it to the output file.
 VARLOOP2: do b_ivar = 1, nvars
 
@@ -6775,9 +6775,10 @@ integer :: imask
 logical :: if_cell
 
 if_cell = .true.    ! default is cells, not edges.
-imask   = bdyMaskCell(cellid)
 
 if (present(is_it_cell)) if_cell = is_it_cell
+
+if(if_cell) imask   = bdyMaskCell(cellid)
 
 if (global_grid) then
     get_analysis_weight = 1.0_r8
