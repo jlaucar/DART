@@ -184,7 +184,14 @@ else
    mag2 = sqrt(loc2%x * loc2%x + loc2%y * loc2%y + loc2%z * loc2%z)
    norm = (loc1%x*loc2%x + loc1%y*loc2%y + loc1%z*loc2%z) / (mag1 * mag2)
 
-   xyz_get_dist = sphere_radius * acos(norm)
+   ! Do the acos being careful to avoid numerical roundoff 
+   if(norm >= 1.0_r8) then
+       xyz_get_dist = 0.0_r8
+   else if(norm <= -1.0_r8) then
+      xyz_get_dist = sphere_radius * PI
+   else
+      xyz_get_dist = sphere_radius * acos(norm)
+   endif
 
    !print *, 'mag1, 2, norm, acos, radius: ', mag1, mag2, norm, acos(norm), sphere_radius
    !print *, ' gc dist: ', xyz_get_dist
@@ -781,13 +788,13 @@ logical :: this_one_is_wanted
 ! Box to search is i,j,k
 n_in_box = gc%box%count(i, j, k)
 st = gc%box%start(i,j,k)
-   
+
 ! Loop to check how close all locs in the box are; add those that are close
 do l = 1, n_in_box
    
    t_ind = gc%box%loc_box(st - 1 + l)
    ! print *, 'l, t_ind = ', l, t_ind
-   
+
    this_dist = xyz_get_dist(base_loc, loc_list(t_ind))
    ! print *, 'this_dist = ', this_dist
 
@@ -801,7 +808,7 @@ do l = 1, n_in_box
    else if (this_dist < dist(n_found)) then
       this_one_is_wanted = .true.
    endif
-   
+
    if (this_one_is_wanted) then
       if (n_found < n_wanted) n_found = n_found + 1
       do m=1, n_wanted     ! updated value
